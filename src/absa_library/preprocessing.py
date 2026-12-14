@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, fields
+from functools import cache
 
 from .exceptions import InvalidInputError
 from .resources import load_json, load_lines
@@ -336,3 +337,65 @@ class TextPreprocessor:
         result = best[2] if best is not None else None
         self._corrections[token] = result
         return result
+
+
+# ---------------------------------------------------------------------------
+# Fungsi level modul (API tahap yang dapat dipakai terpisah)
+# ---------------------------------------------------------------------------
+@cache
+def _default_preprocessor() -> TextPreprocessor:
+    """Instance default yang dibangun sekali dan dipakai ulang."""
+    return TextPreprocessor()
+
+
+def clean_text(text: str) -> str:
+    """Hapus URL, mention, angka, dan simbol; lalu lipat huruf kecil.
+
+    >>> clean_text("Barangnya Bagus Banget!!")
+    'barangnya bagus banget'
+    """
+    return _default_preprocessor().clean_text(text)
+
+
+def tokenize(text: str) -> list[str]:
+    """Pecah teks menjadi token kata."""
+    return _default_preprocessor().tokenize(text)
+
+
+def normalize_slang(tokens: str | Sequence[str]) -> list[str]:
+    """Kembangkan slang dan singkatan dari token.
+
+    Terima str (otomatis di-tokenisasi) atau daftar token.
+    """
+    if isinstance(tokens, str):
+        tokens = _default_preprocessor().tokenize(tokens)
+    return _default_preprocessor().normalize_slang(tokens)
+
+
+def correct_spelling(tokens: str | Sequence[str]) -> list[str]:
+    """Koreksi ejaan token di luar kosakata.
+
+    Terima str (otomatis di-tokenisasi) atau daftar token.
+    """
+    if isinstance(tokens, str):
+        tokens = _default_preprocessor().tokenize(tokens)
+    return _default_preprocessor().spell_correction(tokens)
+
+
+def remove_stopwords(tokens: str | Sequence[str]) -> list[str]:
+    """Buang stop word sambil mempertahankan negasi dan intensifier.
+
+    Terima str (otomatis di-tokenisasi) atau daftar token.
+    """
+    if isinstance(tokens, str):
+        tokens = _default_preprocessor().tokenize(tokens)
+    return _default_preprocessor().remove_stopwords(tokens)
+
+
+def normalize_text(text: str) -> str:
+    """Jalankan cleaning -> reduksi -> tokenisasi -> slang -> ejaan.
+
+    Tanpa penghapusan stop word. Untuk pipeline penuh pakai
+    :func:`absa_library.stages.preprocess`.
+    """
+    return _default_preprocessor().normalize(text)

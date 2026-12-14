@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import cache
 
 from .exceptions import InvalidInputError
 from .lexicon import SentimentLexicon
@@ -368,3 +369,47 @@ class AspectExtractor:
 def fallback_mention(text: str) -> AspectMention:
     """Return the sentence-level ``UMUM`` mention used when nothing is detected."""
     return AspectMention(_FALLBACK_ASPECT, text, 0, len(text), "fallback")
+
+
+# ---------------------------------------------------------------------------
+# Fungsi level modul (API tahap yang dapat dipakai terpisah)
+# ---------------------------------------------------------------------------
+@cache
+def _auto_extractor() -> AspectExtractor:
+    """Extractor open-domain default yang dibangun sekali dan dipakai ulang."""
+    return AspectExtractor(aspects="auto")
+
+
+def extract_aspects(
+    text: str,
+    aspects: str | Mapping[str, Iterable[str]] | None = "auto",
+    **kwargs: object,
+) -> list[AspectMention]:
+    """Ekstrak aspek dari ``text`` tanpa membangun objek secara manual.
+
+    ``aspects`` memakai ``"auto"`` (default), mapping kamus, atau ``None``.
+    Argumen tambahan diteruskan ke :class:`AspectExtractor`.
+    """
+    if not isinstance(text, str):
+        raise InvalidInputError("Teks untuk extract_aspects harus berupa str.")
+    if aspects == "auto" and not kwargs:
+        extractor = _auto_extractor()
+    else:
+        extractor = AspectExtractor(aspects=aspects, **kwargs)
+    return extractor.extract(text)
+
+
+def segment_clause(text: str, aspect: str) -> str:
+    """Kembalikan klausa (atau jendela) di sekitar ``aspect`` pada ``text``."""
+    if not isinstance(text, str):
+        raise InvalidInputError("Teks untuk segment_clause harus berupa str.")
+    return _auto_extractor().segment_for_label(text, str(aspect))
+
+
+def split_clauses(text: str) -> list[str]:
+    """Pecah ``text`` menjadi klausa pada kata hubung (misal "tapi", "namun")."""
+    if not isinstance(text, str):
+        raise InvalidInputError("Teks untuk split_clauses harus berupa str.")
+    tokens = AspectExtractor._tokenize(text)
+    ranges = _auto_extractor().clause_ranges(tokens)
+    return [text[tokens[start][1] : tokens[end - 1][2]] for start, end in ranges]

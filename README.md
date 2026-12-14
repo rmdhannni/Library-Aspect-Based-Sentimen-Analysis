@@ -55,6 +55,41 @@ analyzer = AspectAnalyzer(output_format="dataframe")
 df = analyzer.analyze(["aplikasinya sering error", "harganya murah"])
 ```
 
+## Tahap pra-ABSA (fungsi lepas)
+
+Setiap tahap sebelum klasifikasi dapat dipanggil sendiri, tanpa membuat objek
+dan tanpa memuat model:
+
+```python
+from absa_library import (
+    clean_text, tokenize, normalize_slang, correct_spelling,
+    remove_stopwords, normalize_text, preprocess, trace_preprocess,
+    extract_aspects, segment_clause, split_clauses,
+)
+
+clean_text("Barangnya Bagus!!")        # -> "barangnya bagus"
+tokenize("barang bagus")               # -> ["barang", "bagus"]
+normalize_slang(["bgt", "gmn"])        # -> ["banget", "bagaimana"]
+remove_stopwords("yang barang bagus")  # -> ["barang", "bagus"]
+
+# pipeline penuh, atau pilih tahapnya saja
+preprocess("Bagussss bgt!!")           # -> "bagus banget"
+preprocess("gmn", steps=["clean"])     # -> "gmn"  (slang tidak dijalankan)
+
+# lihat hasil tiap tahap + statistik
+trace_preprocess("bgt banget")
+# -> {"final": "banget banget", "steps": [...], "stats": {...}}
+
+# aspek dan klausa
+extract_aspects("barang bagus tapi kurir lama")
+# -> [AspectMention(aspect="barang", ...), AspectMention(aspect="kurir", ...)]
+split_clauses("barang bagus tapi kurir lama")
+# -> ["barang bagus", "tapi kurir lama"]
+```
+
+`preprocess(text, steps=...)` menerima satu `str` atau daftar `str`. Tahap yang
+dapat dipilih: `clean`, `reduce_repeated`, `slang`, `spell`, `stopwords`.
+
 ## Mode aspek
 
 ```python
@@ -161,6 +196,14 @@ AspectAnalyzer(on_error="skip")    # item invalid dilewati, batch tetap jalan
 Input yang ditolak dengan pesan jelas: `None`, angka, string kosong, hanya
 simbol/angka, teks > 10.000 karakter, dan batch > 1.000 teks. Semua error
 mewarisi `AbsaError`.
+
+## Dokumentasi
+
+- [`docs/PROGRESS.md`](docs/PROGRESS.md) — progres pengerjaan, status fase
+  PRD, hasil verifikasi, keterbatasan, dan rencana lanjut.
+- [`docs/laporan/`](docs/laporan) — laporan progres PDF dan DOCX untuk logbook
+  bimbingan.
+- [`PRD.md`](PRD.md) — dokumen kebutuhan produk dan keputusan desain.
 
 ## Atribusi data
 
