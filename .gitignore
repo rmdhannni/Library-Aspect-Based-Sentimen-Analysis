@@ -32,3 +32,6 @@ experiments/output/
 Thumbs.db
 .idea/
 .vscode/
+
+# --- Word lock files ---
+~$*

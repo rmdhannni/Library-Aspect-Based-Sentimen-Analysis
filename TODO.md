@@ -1,6 +1,8 @@
 # TODO
 
 ## Selesai
+- [x] Fase 1 — API fungsi lepas: `clean_text`, `tokenize`, `normalize_slang`, `correct_spelling`, `remove_stopwords`, `normalize_text`, `preprocess`, `trace_preprocess`, `extract_aspects`, `segment_clause`, `split_clauses` + tes (323 lulus, coverage 97.08%)
+- [x] Perbaiki proposal PA di `docs/Panduan_Proposal_PA_SarjanaTerapan_A4.docx` (fokus pra-ABSA, sisa template, typo, bahasa luas)
 - [x] Aktifkan skill caveman otomatis di folder ini lewat `AGENTS.md`
 - [x] Verifikasi `AGENTS.md` tidak di-ignore git
 - [x] Tetapkan struktur memori: satu file `memory/MEMORY.md`
@@ -27,20 +29,21 @@
 - [x] Buat `demo_absa.py` dan verifikasi rule-based, NB, dan SVM
 - [x] Identifikasi bug generalitas koreksi ejaan dan bias token NB
 - [x] Commit awal `0f23da9` dan push branch `main` + tag `v0.1.0` ke GitHub
+- [x] `docs/PROGRESS.md` — progres, status fase M0–M10, pemetaan T1–T7, verifikasi, keterbatasan, rencana lanjut
+- [x] `docs/laporan/laporan-progres-2026-12-03.pdf` — laporan ringkas 3 halaman untuk logbook (140.493 byte)
 
 ## Sedang dikerjakan
-- [ ] Stage A — `AspectStrategy` + registry, `describe_engines()`
-- [ ] Stage B — proteksi koreksi ejaan, perluasan kosakata, ablasi A/B/C
+- [ ] Fase 2 — proteksi koreksi ejaan (`akting`/`materi`/`dosen`), default jarak edit, ablasi konfigurasi, tes regresi
 
 ## Berikutnya
-- [ ] Stage C — gold set 500 baris, split 80/20, evaluasi rule-based/NB/SVM
-- [ ] Stage D — `docs/`, notebook quickstart, demo chat dengan pilihan engine
-- [ ] Demo B — LLM tool calling lewat `src/absa_library/tools.py` dan `demo/llm_tool.py`
-- [ ] Stage E — CI, build wheel bersih, tag `v0.2.0`
+- [ ] Fase 3 — `detect_negation`, `apply_intensifiers`, `split_clauses` sebagai fungsi lepas
+- [ ] Fase 4 — README per tahap, `docs/stages.md`, demo dua mode (tahap + banding engine)
+- [ ] Fase 5 — tes akhir, ablasi, metrik kegunaan, siap publish PyPI
+- [ ] Gold set + evaluasi kualitas aspek (sampel 100–200 baris, kappa anotator kedua)
+- [ ] Demo B — LLM tool calling lewat `src/absa_library/tools.py`
 - [ ] T8 — tuning kelas Netral pada NB/SVM (macro-F1 masih lemah)
-- [ ] Fine-tuning IndoBERT nyata di GPU/Colab, simpan checkpoint
-- [ ] `docs/` dan `notebooks/` (quickstart + perbandingan engine)
-- [ ] Siapkan `experiments/` untuk tabel Bab 4
+- [ ] Fine-tuning IndoBERT nyata di GPU/Colab
+- [ ] CI + build wheel bersih + tag `v0.2.0`
 
 ## Ide / belum diputuskan
 - [ ] Ganti ke plugin hook kalau model sering lupa load skill `caveman`
