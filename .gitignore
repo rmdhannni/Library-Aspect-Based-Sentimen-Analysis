@@ -35,3 +35,11 @@ Thumbs.db
 
 # --- Word lock files ---
 ~$*
+
+# --- dokumen pribadi TA (tidak di-push ke GitHub) ---
+/docs/
+/memory/
+/scripts/
+/TODO.md
+/TODO.xlsx
+/AGENTS.md
